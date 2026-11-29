@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,7 +21,7 @@ import itch.tpw.service.CategoriaService;
 import lombok.AllArgsConstructor;
 
 @RestController
-@CrossOrigin("*")
+// @CrossOrigin("*") (29 nov 2026) El CORS se configura en config/CorsConfig con la variable CORS_ORIGENES
 @AllArgsConstructor
 @RequestMapping("/api/v1/categorias")
 public class CategoriaController {
