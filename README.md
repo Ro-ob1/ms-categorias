@@ -31,18 +31,29 @@ Spring Boot 4.1 · Java 25 · PostgreSQL · Eureka · Spring Security con JWT.
 | `SHOW_SQL` | `false` |
 | `PORT` | Lo pone el proveedor |
 
-## Desplegar en Alwaysdata (JAR, gratis)
+## Desplegado en Alwaysdata (JAR, gratis)
+
+Direccion: https://ms-categorias.alwaysdata.net (cuenta `ms-categorias`, plan Free, Java 25).
 
 El plan gratis tiene **256 MB de RAM**, así que la JVM se arranca con poca memoria
-(ver la prueba de memoria en la documentación).
+(ver la prueba de memoria en la documentación: ~245 MB con Eureka activo).
 
 1. Compilar el JAR: `.\mvnw clean package -DskipTests` → `target/ms-categorias-0.0.1-SNAPSHOT.jar`.
-2. Subirlo por SSH/SFTP a la cuenta (por ejemplo a `~/ms-categorias/app.jar`).
-3. En *Web › Sites* crear un sitio de tipo **User program** con este comando:
+2. *Remote access › SSH/SFTP*: activar *Enable password login* del usuario de la cuenta.
+3. Subir el JAR y dejarlo como `~/ms-categorias/app.jar`:
+   `scp target\ms-categorias-0.0.1-SNAPSHOT.jar ms-categorias@ssh-ms-categorias.alwaysdata.net:app.jar`
+   y luego, por `ssh`, `mkdir -p ms-categorias && mv -f app.jar ms-categorias/`.
+4. *Web › Sites*: la cuenta trae un sitio PHP de ejemplo con la direccion `ms-categorias.alwaysdata.net`;
+   se edita ese mismo sitio y se cambia a tipo **User program**:
+   - *Working directory*: `/home/ms-categorias/ms-categorias`
+   - *Command* (una sola linea):
 
    ```
-   java -Xmx72m -Xss228k -XX:MaxMetaspaceSize=96m -XX:CompressedClassSpaceSize=24m -XX:ReservedCodeCacheSize=16m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1 -XX:MaxDirectMemorySize=8m -jar ~/ms-categorias/app.jar --server.address=:: --server.port=$PORT --server.tomcat.threads.max=20
+   java -Xmx72m -Xss228k -XX:MaxMetaspaceSize=96m -XX:CompressedClassSpaceSize=24m -XX:ReservedCodeCacheSize=16m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1 -XX:MaxDirectMemorySize=8m -jar app.jar --server.address=:: --server.port=$PORT --server.tomcat.threads.max=20
    ```
 
-4. En *Environment* poner las variables de arriba.
-5. Revisar `https://SU-DIRECCION/actuator/health` y que aparezca en UP en el Eureka de David: https://eventoitch-eureka.onrender.com.
+   - *Environment*: las variables de arriba (una por linea, formato `NOMBRE=valor`).
+5. Revisar `https://ms-categorias.alwaysdata.net/actuator/health` y que aparezca en UP en el Eureka de David: https://eventoitch-eureka.onrender.com.
+
+Si no hay peticiones, Alwaysdata apaga el programa a los 30 minutos y lo vuelve a encender con la siguiente
+(*Idle time* en la pestaña ADVANCED del sitio).
